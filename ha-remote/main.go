@@ -243,7 +243,7 @@ func savePairResponse(path string, resp *pairResponse) error {
 
 // agentVersion is reported to the server so the dashboard can show outdated
 // add-ons. Keep it in sync with config.yaml.
-const agentVersion = "0.2.1"
+const agentVersion = "0.2.2"
 
 func agentCapabilities() string {
 	capabilities := []string{"flow"}

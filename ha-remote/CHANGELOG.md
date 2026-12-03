@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2
+
+- Works on the Raspberry Pi 3 (32-bit `armv7`) and other small boards: the
+  add-on is now downloaded as a ready-made image for `amd64`, `aarch64` and
+  `armv7` instead of being compiled on the device, so installing and updating
+  is fast and no longer runs out of memory.
+
 ## 0.2.1
 
 - Waits up to 90 seconds for Home Assistant during startup instead of

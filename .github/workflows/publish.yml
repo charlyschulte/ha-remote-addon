@@ -1,0 +1,61 @@
+name: Publish add-on images
+
+# Builds a ready-made image per architecture and pushes it to GHCR, so Home
+# Assistant downloads the add-on instead of compiling Go on the device.
+# This matters most on small boards like the Raspberry Pi 3 (armv7, 1 GB RAM).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ha-remote/**
+      - .github/workflows/publish.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            platform: linux/amd64
+          - arch: aarch64
+            platform: linux/arm64
+          - arch: armv7
+            platform: linux/arm/v7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read add-on version
+        id: version
+        run: |
+          version=$(sed -n 's/^version: "\(.*\)"/\1/p' ha-remote/config.yaml | tr -d '\r')
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push ${{ matrix.arch }}
+        uses: docker/build-push-action@v6
+        with:
+          context: ha-remote
+          platforms: ${{ matrix.platform }}
+          push: true
+          provenance: false
+          labels: |
+            io.hass.type=addon
+            io.hass.arch=${{ matrix.arch }}
+            io.hass.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/ha-remote-${{ matrix.arch }}:${{ steps.version.outputs.version }}
+            ghcr.io/${{ github.repository_owner }}/ha-remote-${{ matrix.arch }}:latest
