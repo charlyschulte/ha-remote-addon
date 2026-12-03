@@ -19,6 +19,12 @@ This repository contains the HA Remote add-on for Home Assistant.
 
 The add-on connects to the local Home Assistant instance automatically. It tries `homeassistant:8123` first and then `homeassistant:80`. If you use a different host or port, enable **Show unused optional configuration options** in the add-on configuration to reveal the advanced `ha_host`, `ha_port`, and `trusted_proxies_config` fields.
 
+## Supported devices
+
+Ready-made images are published for `amd64` (PCs, NUCs, VMs), `aarch64`
+(Raspberry Pi 3/4/5 with 64-bit Home Assistant OS, ODROID, Home Assistant
+Green/Yellow) and `armv7` (Raspberry Pi 3 with 32-bit Home Assistant OS).
+
 ## Add-ons
 
 - `ha-remote`: outbound tunnel agent for HA Remote.
